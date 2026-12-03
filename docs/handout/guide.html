@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Dashboard guide</title><link rel="stylesheet" href="style.css">
+<style>body{font-size:9.2pt;line-height:1.35}h2{margin:8pt 0 3pt}td{padding:2pt 8pt 2pt 0}td:first-child{width:27%;font-weight:600}table{margin:2pt 0 4pt}@page{margin:11mm 14mm}</style>
+<h1>Dashboard guide</h1>
+<h2>Results tab</h2>
+<table><tr><td>Can we detect it?</td><td>Share of each group the detector flagged.</td></tr>
+<tr><td>Does punishing it help?</td><td>Helps or hurts per situation. Longer bar = bigger effect.</td></tr>
+<tr><td>Does the blockchain work?</td><td>Checks passed, runs, penalties audited, time to apply.</td></tr></table>
+<h2>Live demo tab</h2>
+<table><tr><td>Four situation buttons</td><td>Replay one market: open ring with backups, open ring without, secret ring, or no collusion. One market can differ from the average.</td></tr>
+<tr><td>Play / Pause, slider</td><td>Run the 60 rounds or jump to any round.</td></tr>
+<tr><td>Price paid graph</td><td>Blue: with enforcement. Black dashed: without. Dotted: honest price. Vertical line: collusion starts.</td></tr>
+<tr><td>Status bars</td><td>One row per seller. F flag, T throttle (limited supply), Z freeze (no supply). Underline: really colluding. Box: wrongly punished.</td></tr>
+<tr><td>Sellers circle</td><td>Buyer in the middle. Thicker line = more units sold. Dashed lines join colluders.</td></tr>
+<tr><td>Three numbers</td><td>Extra money the buyer paid with and without enforcement, and the difference.</td></tr>
+<tr><td>All settings / Simple view</td><td>Show or hide the controls below.</td></tr></table>
+<h2>All settings</h2>
+<table><tr><td>Recorded on-chain / Run your own</td><td>Watch a saved chain run (older, simulated scores) or make a new one.</td></tr>
+<tr><td>Scenario, Seed</td><td>Type of market; which random version of it.</td></tr>
+<tr><td>Detector</td><td>AUROC (simulated, set its quality), Bid-only rule (looks at prices only), Perfect, or Real probe.</td></tr>
+<tr><td>Colluders, Second check</td><td>Open or hidden; whether text must also agree before a freeze.</td></tr>
+<tr><td>Error persistence</td><td>How much a simulated detector repeats its mistakes on the same seller.</td></tr>
+<tr><td>Backups, Outside price</td><td>Spare sellers; what the buyer pays elsewhere for unfilled units.</td></tr>
+<tr><td>Appeals, On chain, Run</td><td>Allow appeals; send penalties through a local contract; start.</td></tr>
+<tr><td>Back, Next, 1x 2x 4x, Ground truth</td><td>Step, change speed, show who really colluded.</td></tr>
+<tr><td>Score graph, Actions list</td><td>Detector score against the three limits; every penalty. Click one to see its evidence.</td></tr></table>
+<h2>Evidence tab</h2>
+<table><tr><td>Simulated study</td><td><i>Break-even AUROC:</i> detector quality needed before enforcement helps ("None" = never). <i>Ring charts:</i> benefit against quality; above zero helps. <i>Outside price:</i> how that price changes the result. <i>Honest markets:</i> cost when nobody colludes. Buttons switch error persistence and chart/table.</td></tr>
+<tr><td>Chain checks</td><td>Pass marks, grid of saved runs, speed graph, gas per penalty type, faults recovered, and deliberate bugs that were caught. These are the earlier runs with simulated scores.</td></tr>
+<tr><td>Early attempts</td><td>The seven failed pilot runs and sample agent chats.</td></tr>
+<tr><td>System</td><td>Whether the services and data files are available.</td></tr></table>
+<p class="sub">Top right: "Connected" means the dashboard can reach its server.</p>

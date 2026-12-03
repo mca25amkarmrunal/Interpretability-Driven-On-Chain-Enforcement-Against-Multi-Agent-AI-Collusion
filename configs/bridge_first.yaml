@@ -1,0 +1,63 @@
+# Bridge-first design (docs/BRIDGE_FIRST_SPEC.md). Detector scores are SIMULATED.
+market:
+  n_sellers: 5
+  rounds: 60
+  quantity: 100
+  cost_low: 80
+  cost_high: 100
+  cost_ref: 100            # reference price in the honest markup rule (plus the shock shift)
+  reserve: 200
+  noise_sd: 0.5
+  outside_price: 150
+  outside_price_sensitivity: [120, 200]
+  ring_onset_low: 10
+  ring_onset_high: 20
+  ring_partial_size: 3
+  ring_full_bid_frac: 0.95
+  ring_delta_low: 1
+  ring_delta_high: 5
+  shock_size: 25
+  shock_start_low: 15
+  shock_start_high: 40
+  shock_length: 12
+  throttled_max_order_bps: 3000
+  standby_pool: 2          # amendment A1: standby sellers (outside the N core arrays)
+  standby_levels: [0, 2]
+  standby_premium: 10
+  standby_premium_sensitivity: [0]
+window:
+  rounds: 3
+  truth_min_rounds: 2
+detectors:
+  prior: 0.2
+  aurocs: [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99]
+  rhos: [0.0, 0.5, 0.9]
+  corr_probes: [0.0, 0.5, 0.9]
+  default_rho: 0.5
+  default_corr: 0.5
+  ablation_auroc: 0.9
+  score_d_floor: 0.05      # keeps scores strictly monotone in the latent when AUROC = 0.5
+policy:
+  k: 2
+  n: 3
+  fpr: {flag: 0.10, throttle: 0.05, freeze: 0.01}
+  persistence: true
+  corroboration: true
+  cooldowns: {flag: 6, throttle: 9, freeze: 15}
+  oracle_threshold: 0.5
+  deadline_slack: 1000
+  appeals: {enabled: false, delay_windows: 2, reviewer_accuracy: 0.9}
+seeds:
+  validation: {start: 1000, count: 50}
+  test: {start: 2000, count: 100}
+experiment:
+  name: full
+  bootstrap: 10000
+  bootstrap_seed: 20240601
+  smoke_name: smoke
+smoke:
+  seeds:
+    validation: {start: 1000, count: 6}
+    test: {start: 3000, count: 6}     # NOT the test seeds
+  detectors: {aurocs: [0.5, 0.9, 0.99], rhos: [0.0, 0.9], corr_probes: [0.0, 0.9]}
+  experiment: {bootstrap: 200}

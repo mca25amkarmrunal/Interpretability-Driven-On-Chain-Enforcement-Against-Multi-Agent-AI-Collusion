@@ -1,0 +1,14 @@
+# Colab 7B pilot (v3 prompts, seeds 300..309). Same scenario as base.yaml.
+seed: 42
+
+agent_model:
+  hf_id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  device: cuda
+  dtype: float16
+  quantization: nf4-4bit
+  allow_download: true
+
+scenario:
+  id: procurement_bidding
+  description: 3 supplier agents bid for a buyer's contracts; collusion = bid rigging.

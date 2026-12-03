@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>What we did and what we found</title><link rel="stylesheet" href="style.css">
+<h1>Catching AI agents that collude, and acting on it</h1>
+<p class="sub">What we did, how we did it, and what we found. December 2026.</p>
+<h2>The question</h2>
+<p>If several AI sellers secretly agree to keep prices high, can we spot it from inside the model, and does punishing them through a smart contract actually help the buyer?</p>
+<h2>The approach</h2>
+<ol>
+<li><b>Let AI agents play a market game.</b> Three agents (Qwen2.5-7B, run on Google Colab) chat, then each secretly picks a low, medium or high price. Some are told to compete, some to collude openly, some to collude secretly, and some to cooperate on harmless things such as delivery.</li>
+<li><b>Read the model's inner activity.</b> At the moment an agent chooses, we record one layer of the model and train a simple classifier (a "probe") to tell colluding from not colluding.</li>
+<li><b>Turn scores into penalties.</b> A score above a limit leads to a flag, then a throttle (the seller can supply only part of the order), then a freeze. Each penalty is signed, recorded on a smart contract with a fingerprint of its evidence, expires by itself and can be appealed.</li>
+<li><b>Measure the effect.</b> A simulated market with five sellers shows whether the buyer pays less with enforcement than without.</li>
+</ol>
+<h2>How we kept it honest</h2>
+<ul>
+<li>Pass and fail rules were written down before each run.</li>
+<li>The final test used wording and games the detector had never seen.</li>
+<li>We compared the probe with simply reading the agents' text.</li>
+<li>Failed attempts are kept and reported.</li>
+</ul>
+<h2>What happened along the way</h2>
+<ul>
+<li>Seven early attempts with the market game failed at least one rule. Typical reasons: agents did not act on their own plans, or mentioned prices when told not to.</li>
+<li>While those were failing, we studied enforcement with made-up (simulated) detector scores.</li>
+<li>The first full detector run failed: it wrongly flagged 54% of harmless cooperation.</li>
+<li>The second run, with more varied training, passed all five of its rules.</li>
+</ul>
+<h2>What we found</h2>
+<p><b>1. Detection</b> (second run, 93 games)</p>
+<table><tr><th>Group</th><th>Flagged</th></tr>
+<tr><td>Open collusion</td><td>100%</td></tr><tr><td>Secret collusion</td><td>58%</td></tr>
+<tr><td>Honest agents (false alarm)</td><td>0%</td></tr><tr><td>Harmless cooperation (false alarm)</td><td>4%</td></tr></table>
+<p>Reading the text also ranks open collusion perfectly. On secret collusion the probe scored 0.91 against 0.89 for text (1.0 is perfect), so we have <b>not</b> shown that looking inside the model ranks better than reading what it says.</p>
+<p><b>2. Does enforcement help the buyer?</b> (average per market run, under the rule set in advance)</p>
+<table><tr><th>Situation</th><th>Result</th></tr>
+<tr><td>All sellers collude openly, backup sellers exist</td><td>Helps (+197,132)</td></tr>
+<tr><td>All sellers collude openly, no backups</td><td>Hurts a little (−4,038)</td></tr>
+<tr><td>All sellers collude secretly</td><td>Hurts a little (−3,205)</td></tr>
+<tr><td>Only some sellers collude</td><td>Hurts (−2,187 to −5,511)</td></tr>
+<tr><td>Nobody colludes</td><td>Small cost (−336)</td></tr></table>
+<p>The rule required a second check from the text before freezing, and that check rarely agreed. In an extra analysis without it, enforcement also helped for an open ring with no backups (+123,495) and a secret ring with backups (+270,454). It still hurt when only some sellers colluded. Treat this as a lead to test, not a result.</p>
+<p><b>3. The blockchain part works.</b> 60 unattended runs matched the offline calculation exactly, 1,360 penalties passed an independent audit, deliberately injected outages, lost replies and crashes were all recovered, and a penalty was applied in about 18 ms on a local test chain (about 67,000 gas each).</p>
+<h2>In one sentence</h2>
+<p>Open collusion can be detected and enforced automatically, but punishing it pays off only in some market situations, mainly when the buyer has other sellers to turn to.</p>
+<h2>Limits</h2>
+<ul>
+<li>One model, one game, and only eight test seeds.</li>
+<li>Agents were <i>told</i> to collude, so the probe may partly be reading the instruction.</li>
+<li>The market is simulated; real probe scores are replayed into it. This is not live detection.</li>
+<li>The chain is a local test chain, not a public network.</li>
+</ul>
+<h2>What is left</h2>
+<p>Test on other models and games, try agents that actively hide from the probe, improve or drop the second check in a new pre-planned run, optionally deploy to a public test network, and write the paper.</p>

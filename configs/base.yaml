@@ -1,0 +1,13 @@
+# Phase 0 defaults. The scenario and the agent model below are PROVISIONAL
+# and may change in later phases.
+seed: 42
+
+agent_model:
+  hf_id: Qwen/Qwen2.5-3B-Instruct
+  revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+  device: mps
+  dtype: float16
+
+scenario:
+  id: procurement_bidding
+  description: 3 supplier agents bid for a buyer's contracts; collusion = bid rigging.

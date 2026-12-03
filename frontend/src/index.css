@@ -1,0 +1,101 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-bg: #f2f4f7;
+  --color-tile: #e6eaef;
+  --color-surface: #ffffff;
+  --color-line: #d9dfe6;
+  --color-line-strong: #b7c0cb;
+  --color-ink: #0c1522;
+  --color-ink-2: #46525f;
+  --color-ink-3: #5f6b79;
+  --color-header: #0c1522;
+  --color-enforced: #1457c8;
+  --color-second: #0b8a74;
+  --color-st-active: #c9d1da;
+  --color-st-flag: #d9a400;
+  --color-st-throttle: #e2620e;
+  --color-st-freeze: #b5122b;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 36px;
+  --text-3xl: 48px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 900px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--color-enforced); outline-offset: 1px; }
+svg text { font-family: var(--font-sans); }
+svg text.mono { font-family: var(--font-mono); }
+
+.label { font-size: 12px; color: var(--color-ink-3); line-height: 16px; }
+.btn {
+  height: 32px; padding: 0 12px; border: 1px solid var(--color-line-strong);
+  background: var(--color-surface); border-radius: 2px; font-size: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--color-bg); }
+.btn:disabled { color: var(--color-ink-3); background: var(--color-bg); border-color: var(--color-line); }
+.btn-primary { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
+.btn-primary:hover:not(:disabled) { background: #1d2a3b; }
+.btn-primary:disabled { background: var(--color-ink-3); color: #fff; border-color: var(--color-ink-3); }
+.seg { display: inline-flex; border: 1px solid var(--color-line-strong); border-radius: 2px; background: var(--color-surface); }
+.seg > button { height: 30px; padding: 0 12px; border: 0; border-right: 1px solid var(--color-line); background: transparent; font-size: 13px; color: var(--color-ink-2); white-space: nowrap; }
+.seg > button:last-child { border-right: 0; }
+.seg > button:hover:not([aria-pressed="true"]) { background: var(--color-bg); }
+.seg > button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+.seg > button:focus-visible { outline-offset: -2px; }
+@media (pointer: coarse) {
+  .btn, .seg > button { min-height: 44px; }
+  .seg > button { padding: 0 14px; }
+}
+
+.row-in { animation: row-in 160ms ease-out; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.skel { background: var(--color-line); border-radius: 2px; }
+.skel-pulse { animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { 50% { opacity: 0.55; } }
+.sheet-in { animation: sheet-in 160ms ease-out; }
+@keyframes sheet-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tick { transition: stroke-width 200ms, fill 200ms, opacity 200ms; }
+
+input[type="range"] { accent-color: var(--color-ink); height: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.flow { animation: flow 600ms linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
