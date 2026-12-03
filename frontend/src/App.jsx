@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { connectSocket } from './services/api.js'
+import { STATIC, connectSocket } from './services/api.js'
 import Market from './pages/Market.jsx'
 import Results from './pages/Results.jsx'
 import Details from './pages/Details.jsx'
@@ -53,8 +53,8 @@ export default function App() {
           </nav>
           <div className="flex h-12 items-center gap-4 text-xs text-white/70 lg:h-14" role="status">
             <span className="flex items-center gap-2">
-              <span className={'inline-block size-2.5 rounded-full border border-white ' + (connected ? 'bg-white' : 'bg-transparent')} aria-hidden="true" />
-              {connected ? 'Connected' : 'Not connected'}
+              <span className={'inline-block size-2.5 rounded-full border border-white ' + (STATIC || connected ? 'bg-white' : 'bg-transparent')} aria-hidden="true" />
+              {STATIC ? 'Saved results' : connected ? 'Connected' : 'Not connected'}
             </span>
           </div>
         </div>

@@ -12,3 +12,7 @@ Phase 0 is the foundation only: FastAPI health/WebSocket backend, React dashboar
     make test       # pytest, frontend build, hardhat test
 
 Dependencies are pinned in `requirements.txt` / `requirements.lock` and the npm lockfiles.
+
+## Online version (no backend)
+
+`.venv/bin/python tools/export_static.py` saves the results into `frontend/public/snapshot/`. On Vercel set the root directory to `frontend`; `vercel.json` builds the saved-results site.

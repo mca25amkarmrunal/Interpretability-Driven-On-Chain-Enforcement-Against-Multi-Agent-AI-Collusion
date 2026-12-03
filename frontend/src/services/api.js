@@ -1,6 +1,26 @@
 // Single service layer: REST + WebSocket (with reconnect backoff). No mock mode.
 
+// Static build (VITE_STATIC=1): answers come from files saved by tools/export_static.py, no backend.
+export const STATIC = import.meta.env.VITE_STATIC === '1'
+
+const NOT_SAVED = 'This online version shows saved results only. Run the project locally for new runs.'
+
+function snapshotName(path, options) {
+  if (path !== '/api/lab/simulate') return path.replace(/^\/api\/(lab\/)?/, '').replaceAll('/', '-')
+  const b = JSON.parse(options.body)
+  const preset =
+    b.detector.kind === 'replay' && b.detector.rho === 0.5 && b.detector.second === 'text' &&
+    b.outside_price === 150 && !b.appeals && b.seed === 1 && !b.on_chain
+  if (!preset) throw new Error(NOT_SAVED)
+  return `sim-${b.scenario}-${b.detector.pos}-${b.standby}`
+}
+
 async function request(path, options) {
+  if (STATIC) {
+    const res = await fetch(`/snapshot/${snapshotName(path, options)}.json`)
+    if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error(NOT_SAVED)
+    return res.json()
+  }
   let res
   try {
     res = await fetch(path, options)
@@ -49,6 +69,7 @@ export const getPilots = () => request('/api/lab/pilots')
  * onMessage(obj) receives parsed events. Returns a close() function.
  */
 export function connectSocket({ onStatus, onMessage }) {
+  if (STATIC) return () => {}
   let ws = null
   let timer = null
   let attempt = 0

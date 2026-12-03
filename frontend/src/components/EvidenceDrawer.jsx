@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { verify } from '../services/api.js'
+import { STATIC, verify } from '../services/api.js'
 import { Chip } from './ui.jsx'
 import { DASH, TIER_NAME, dec, num, sellerName, shortHash, text } from '../lib/format.js'
 
@@ -185,7 +185,7 @@ export default function EvidenceDrawer({ action, trace, onClose }) {
           )}
         </div>
 
-        {ev && (
+        {ev && !STATIC && (
           <div className="shrink-0 border-t border-line-strong px-4 py-3" aria-live="polite">
             <div className="flex items-center gap-2">
               <button className="btn btn-primary" onClick={() => run(false)} disabled={busy}>
