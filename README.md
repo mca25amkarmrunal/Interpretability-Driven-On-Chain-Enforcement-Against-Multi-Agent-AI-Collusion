@@ -81,7 +81,7 @@ make frontend   # dashboard on http://localhost:5174 (second terminal)
 
 `make chain` starts a local blockchain (optional). `make test` runs the Python tests, the frontend build and the contract tests.
 
-**Data:** raw results live in `data/`, which is not in this repository. A fresh clone can read the dashboard's saved results (below), but the local backend pages and some tests need `data/`.
+**Data:** raw results live in `data/`, which is not in this repository. A fresh clone can read the dashboard's saved results (below), but the local backend pages need `data/`; tests that need it are skipped when it is missing.
 
 ## Online version (saved results, no backend)
 

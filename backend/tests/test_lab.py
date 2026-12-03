@@ -12,6 +12,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import lab, main  # noqa: E402
 
 client = TestClient(main.app)
+# data/ (recorded results) is not in the repository, so a fresh clone or CI skips the tests that read it
+needs_data = pytest.mark.skipif(not lab.DATA.joinpath("onchain", "full", "results.json").exists(), reason="needs the local data/ folder")
 SCEN = [s for s, _ in lab.SCENARIOS]
 SEEDS = list(range(2000, 2012))
 BODY = dict(scenario="ring_full", detector=dict(kind="controlled", auroc=0.9, rho=0.5), standby=0, outside_price=150,
@@ -77,6 +79,7 @@ def test_scenarios():
     assert all(x["seeds"] == SEEDS and x["label"] for x in s)
 
 
+@needs_data
 def test_findings_schema():
     f = get("/api/lab/findings")
     assert set(f) == {"breakeven", "series", "outside", "honest", "meta"}
@@ -91,6 +94,7 @@ def test_findings_schema():
     assert all(set(x) >= {"scenario", "detector", "mean", "lo", "hi"} for x in f["honest"]) and f["honest"]
 
 
+@needs_data
 def test_chain_schema():
     c = get("/api/lab/chain")
     assert [m["id"] for m in c["marks"]] == ["P1", "P2", "P3", "P4", "P5"] and all(m["pass"] is True for m in c["marks"])
@@ -148,6 +152,7 @@ def test_simulate_is_fast_and_deterministic():
 
 
 # ------------------------------------------------------------------ recorded traces
+@needs_data
 def test_all_sixty_recorded_traces_load(recorded_all):
     assert len(recorded_all) == 60
     for (s, seed), t in recorded_all.items():
@@ -157,6 +162,7 @@ def test_all_sixty_recorded_traces_load(recorded_all):
         assert t["meta"]["chain_id"] == 31337 and t["meta"]["contract"] and t["meta"]["signer"]
 
 
+@needs_data
 def test_trace_consistency(recorded_all):
     n_actions = 0
     for (s, seed), t in recorded_all.items():
@@ -205,6 +211,7 @@ def test_trace_consistency(recorded_all):
     assert n_actions == 1329
 
 
+@needs_data
 def test_recorded_gas_and_faults_match_results(recorded_all):
     faults = {"outage": 0, "lost_reply": 0, "crash": 0}
     for t in recorded_all.values():
@@ -219,6 +226,7 @@ def test_recorded_gas_and_faults_match_results(recorded_all):
         assert a["score2"] is None
 
 
+@needs_data
 def test_tamper_gives_mismatch(recorded_all):
     a = recorded_all[("partial_ring", 2000)]["actions"][0]
     tampered = dict(a["evidence"], score=round(a["evidence"]["score"] + 0.01, 4))
@@ -227,6 +235,7 @@ def test_tamper_gives_mismatch(recorded_all):
     assert client.post("/api/lab/verify", json={"record": a["evidence"]}).json()["hash"] == a["chain"]["evidence_hash"]
 
 
+@needs_data
 def test_recorded_bit_equal_to_results(recorded_all):
     """The engine totals are the ones the chain run reported (results.json holds parity, per_seed.csv the metrics)."""
     import csv
@@ -264,6 +273,7 @@ def test_verify_validation():
     assert client.post("/api/lab/verify", json={}).status_code == 422
 
 
+@needs_data
 def test_join_failure_returns_500_not_partial(monkeypatch):
     lab.recorded_trace.cache_clear()
     monkeypatch.setattr(lab, "ONCHAIN_FULL", Path("/nonexistent"))
@@ -272,6 +282,7 @@ def test_join_failure_returns_500_not_partial(monkeypatch):
     assert r.status_code == 500 and "could not be joined" in r.json()["detail"]
 
 
+@needs_data
 def test_no_secret_keys_in_responses(recorded_all):
     from eth_account import Account
     from bridge.deploy import HARDHAT_MNEMONIC
@@ -339,6 +350,7 @@ def test_on_chain_simulate_real_node():
     assert demo.exists() and any(demo.iterdir())
 
 
+@needs_data
 def test_real_probe_endpoint_and_replay_simulation():
     r = client.get("/api/lab/real")
     assert r.status_code == 200 and len(r.json()["cells"]) == 24 and r.json()["chain"]["passed"] == 5
